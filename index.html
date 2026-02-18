@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>idk</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600&family=Lora:wght@400;500&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&display=swap');
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Lora', serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        h1,
+        h2 {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Floating animation */
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0px) translateX(0px);
+            }
+
+            25% {
+                transform: translateY(-20px) translateX(10px);
+            }
+
+            50% {
+                transform: translateY(-40px) translateX(-10px);
+            }
+
+            75% {
+                transform: translateY(-20px) translateX(15px);
+            }
+        }
+
+        .envelope {
+            animation: float var(--duration) ease-in-out infinite;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .envelope:hover {
+            transform: scale(1.1);
+        }
+
+        .envelope.opened {
+            pointer-events: auto;
+        }
+
+        .hint-link {
+            cursor: help;
+            text-decoration: underline;
+            text-decoration-style: dotted;
+            transition: opacity 0.2s ease;
+        }
+
+        .hint-link:hover {
+            opacity: 0.7;
+        }
+
+        .hint-container {
+            position: relative;
+            display: inline-block;
+            font-style: italic;
+            font-family: 'Comic Sans MS', 'Trebuchet MS', cursive;
+            letter-spacing: 0.5px;
+        }
+
+        .hint-arrow {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 140px;
+            margin-bottom: -20px;
+        }
+
+        .hint-arrow svg {
+            width: 100%;
+            height: 100%;
+            filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.15));
+        }
+
+        /* Letter animation */
+        @keyframes slideIn {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .letter {
+            animation: slideIn 0.6s ease-out;
+        }
+
+        /* Page transitions */
+        .page {
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+
+        .page-enter {
+            opacity: 0;
+            transform: scale(0.95);
+        }
+
+        .page-exit {
+            opacity: 0;
+            transform: scale(1.05);
+        }
+
+        /* Subtle background animation */
+        @keyframes subtle-glow {
+
+            0%,
+            100% {
+                box-shadow: 0 0 20px rgba(168, 85, 247, 0.1);
+            }
+
+            50% {
+                box-shadow: 0 0 30px rgba(168, 85, 247, 0.2);
+            }
+        }
+
+        .glow-element {
+            animation: subtle-glow 4s ease-in-out infinite;
+        }
+
+        /* Envelope icon SVG styling */
+        .envelope-svg {
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
+        }
+
+        /* Falling petals animation - LOOPING */
+        @keyframes fall {
+            0% {
+                transform: translateY(-100px) rotateZ(0deg);
+                opacity: 0.6;
+            }
+            10% {
+                opacity: 0.6;
+            }
+            90% {
+                opacity: 0.6;
+            }
+            to {
+                transform: translateY(100vh) rotateZ(360deg);
+                opacity: 0;
+            }
+        }
+
+        .petal {
+            position: fixed;
+            pointer-events: none;
+            opacity: 0.6;
+            z-index: 1;
+        }
+
+        .petal.falling {
+            animation: fall linear infinite;
+        }
+
+        /* Theme transitions */
+        * {
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, fill 0.3s ease, stroke 0.3s ease;
+        }
+
+        /* Light theme (default) */
+        :root {
+            --bg-primary: #ffffff;
+            --bg-secondary: #f3f4f6;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --accent: #a855f7;
+            --accent-hover: #9333ea;
+            --envelope-fill: #ffffff;
+            --envelope-stroke: #a855f7;
+            --modal-bg: #ffffff;
+        }
+
+        /* Dark theme */
+        body.dark-mode {
+            --bg-primary: #1f2937;
+            --bg-secondary: #111827;
+            --text-primary: #f3f4f6;
+            --text-secondary: #d1d5db;
+            --accent: #a855f7;
+            --accent-hover: #9333ea;
+            --envelope-fill: #111827;
+            --envelope-stroke: #a855f7;
+            --modal-bg: #1f2937;
+        }
+
+        .theme-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 50;
+            background-color: var(--bg-primary);
+            border: 2px solid var(--accent);
+            color: var(--text-primary);
+            padding: 8px 16px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            background-color: var(--accent);
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .dark-mode .theme-toggle:hover {
+            color: white;
+        }
+
+        .play-section {
+            position: relative;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .play-button-wrapper {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .play-arrow {
+            position: absolute;
+            width: 50px;
+            height: 40px;
+            pointer-events: none;
+            left: -49px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+
+        .play-arrow svg {
+            width: 100%;
+            height: 100%;
+            stroke: var(--accent);
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .play-button {
+            margin: 0;
+            padding: 0;
+            background-color: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 32px;
+            transition: transform 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        .play-button:hover {
+            transform: scale(1.1);
+        }
+
+        .play-button:active {
+            transform: scale(0.95);
+        }
+
+        .play-text {
+            font-family: 'Caveat', cursive;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--accent);
+            display: inline-block;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .theme-toggle {
+                top: 10px;
+                right: 10px;
+                padding: 6px 12px;
+                font-size: 12px;
+            }
+
+            h1 {
+                font-size: 2.5rem !important;
+            }
+
+            h2 {
+                font-size: 1.5rem !important;
+            }
+
+            .glow-element {
+                padding: 20px;
+            }
+
+            .hint-container {
+                font-size: 0.85rem;
+            }
+
+            .play-arrow {
+                display: none;
+            }
+
+            .play-text {
+                font-size: 16px;
+            }
+
+            #letterModal {
+                align-items: flex-start !important;
+                padding-top: 80px !important;
+            }
+
+            .rounded-lg {
+                border-radius: 12px;
+            }
+
+            #backBtn {
+                bottom: 20px !important;
+                left: 20px !important;
+                padding: 8px 16px !important;
+                font-size: 12px !important;
+            }
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 2rem !important;
+            }
+
+            h2 {
+                font-size: 1.25rem !important;
+            }
+
+            .page {
+                overflow-y: auto;
+            }
+
+            .flex.flex-col {
+                gap: 16px !important;
+            }
+
+            input[type="password"] {
+                width: 90vw !important;
+                font-size: 16px !important;
+            }
+
+            button {
+                font-size: 14px !important;
+            }
+
+            .glow-element {
+                padding: 15px;
+            }
+
+            .play-section {
+                gap: 8px;
+            }
+
+            .play-text {
+                font-size: 14px;
+            }
+
+            .envelope {
+                width: 50px;
+                height: 40px;
+            }
+
+            .envelope svg {
+                width: 50px !important;
+                height: 40px !important;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .envelope {
+                width: auto;
+            }
+        }
+    </style>
+</head>
+
+<body class="min-h-screen overflow-hidden" style="background-color: var(--bg-primary); color: var(--text-primary);">
+    <!-- Theme toggle button -->
+    <button id="themeToggle" class="theme-toggle">
+        <span id="themeIcon">🌙</span>
+        <span id="themeLabel">Dark</span>
+    </button>
+
+    <!-- PASSWORD PAGE -->
+    <div id="passwordPage" class="page flex items-center justify-center min-h-screen w-full">
+        <div class="glow-element text-center px-4">
+            <div class="mb-12">
+                <h1 class="text-5xl font-light mb-2 tracking-wide" style="color: var(--text-primary);">hey pookie
+                </h1>
+                <p class="text-sm tracking-widest uppercase" style="color: var(--text-secondary);">guess the password
+                </p>
+            </div>
+
+            <div class="flex flex-col items-center gap-6 w-full">
+                <div class="relative w-full">
+                    <input type="password" id="passwordInput" placeholder="••••••••"
+                        class="px-8 py-3 border-b-2 text-center text-xl tracking-wider focus:outline-none transition-colors w-64"
+                        style="background-color: transparent; border-color: var(--accent); color: var(--text-primary);"
+                        autocomplete="off">
+                </div>
+
+                <button id="enterBtn"
+                    class="px-12 py-3 rounded-full font-semibold transition-all hover:shadow-lg text-sm tracking-wide uppercase text-white"
+                    style="background-color: var(--accent);">
+                    Enter
+                </button>
+
+                <div id="errorMessage" 
+                    class="text-red-500 text-sm min-h-6 opacity-0 transition-opacity whitespace-nowrap"></div>
+
+                <div class="mt-8 text-sm text-center relative" style="color: var(--text-secondary);">
+                    <div class="hint-container">
+                        <div class="hint-arrow">
+                            <svg viewBox="0 0 60 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M 30 5 Q 25 25 30 50 Q 35 65 30 75 M 25 65 L 30 75 L 35 65"
+                                    stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" fill="none" />
+                            </svg>
+                        </div>
+                        <p>Hint:  <span class="hint-link" title="Panda">arff arff </span>
+                            </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ENVELOPES PAGE -->
+    <div id="envelopesPage" class="page page-enter hidden fixed inset-0 overflow-hidden w-full h-screen"
+        style="background-color: var(--bg-primary);">
+        <!-- Petal container -->
+        <div id="petalContainer"></div>
+
+        <!-- Header -->
+        <div class="absolute top-0 left-0 right-0 p-4 md:p-8 z-20">
+            <h2 class="text-center text-2xl md:text-3xl font-light" style="color: var(--text-primary);">Woah</h2>
+            <p class="text-center text-xs md:text-sm mt-2" style="color: var(--text-secondary);">hit that all floating thingy!</p>
+        </div>
+
+        <!-- Envelopes container -->
+        <div id="envelopesContainer" class="relative w-full h-full"></div>
+
+        <!-- Letter display modal -->
+        <div id="letterModal"
+            class="hidden fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-40 backdrop-blur-sm overflow-y-auto">
+            <div class="rounded-lg shadow-2xl p-6 md:p-8 w-11/12 md:w-full max-w-md max-h-96 overflow-y-auto letter m-4"
+                style="background-color: var(--modal-bg);">
+                <h3 id="letterTitle" class="text-xl md:text-2xl font-semibold mb-4" style="color: var(--text-primary);"></h3>
+
+                <!-- Play/Pause icon button with small arrow pointing to button -->
+                <div class="play-section">
+                    <div class="play-button-wrapper">
+                        <div class="play-arrow">
+                            <svg viewBox="0 0 50 40" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M 5 20 Q 20 15 45 20" />
+                                <polyline points="45,20 38,15 40,25" />
+                            </svg>
+                        </div>
+                        <button id="playButton" class="play-button" title="Play/Pause">
+                            <svg width="40" height="40" viewBox="0 0 32 32" fill="currentColor" style="color: var(--accent);">
+                                <polygon points="8,4 8,28 28,16" />
+                            </svg>
+                        </button>
+                    </div>
+                    <span class="play-text">click this pookie</span>
+                </div>
+
+                <!-- Hidden audio element -->
+                <audio id="letterAudio">
+                    <source src="" type="audio/mpeg">
+                </audio>
+
+                <p id="letterContent" class="leading-relaxed mb-6 whitespace-pre-wrap text-sm md:text-base"
+                    style="color: var(--text-secondary);"></p>
+                <button id="closeLetterBtn" class="w-full text-white py-2 rounded-lg transition-colors text-sm md:text-base"
+                    style="background-color: var(--accent);">
+                    Close
+                </button>
+            </div>
+        </div>
+
+        <!-- Back button -->
+        <button id="backBtn"
+            class="absolute bottom-8 left-8 z-20 px-6 py-2 rounded-full shadow-md hover:shadow-lg transition-all text-sm"
+            style="background-color: var(--bg-primary); color: var(--text-primary); border: 2px solid var(--accent);">
+            ← Back
+        </button>
+    </div>
+
+    <script>
+        // Theme management
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        const themeLabel = document.getElementById('themeLabel');
+        const htmlElement = document.documentElement;
+
+        // Check for saved theme preference or default to light mode
+        const currentTheme = localStorage.getItem('theme') || 'light';
+        if (currentTheme === 'dark') {
+            document.body.classList.add('dark-mode');
+            themeIcon.textContent = '☀️';
+            themeLabel.textContent = 'Light';
+        }
+
+        themeToggle.addEventListener('click', () => {
+            document.body.classList.toggle('dark-mode');
+            const isDark = document.body.classList.contains('dark-mode');
+
+            // Update icon and label
+            themeIcon.textContent = isDark ? '☀️' : '🌙';
+            themeLabel.textContent = isDark ? 'Light' : 'Dark';
+
+            // Save preference
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+        });
+
+        const PASSWORD = "kookie"; // The special password
+
+        // Letters with music file paths
+        const letters = [
+            {
+                title: "this sounds so cringe but",
+                content: "I like you but not in a deep or dramatic way, honestly i like everything about you. Your smile, your laugh, the way you see the world, the way you care about things. You’re a good person and you deserve good things. I hope you know that.",
+                music: "NIKI - Tsunami.mp3"
+            },
+            {
+                title: "i don't know how to say this but fuck it",
+                content: "I don’t even know why I like you it just happened, suddenly. What I do know is that i have feelings for you, and I want to know you even more. just want to be someone who makes you smile and laugh. That’s enough for me. I’m happy simply being here, even if I don’t get anything in return",
+                music: "The 1975 - fallingforyou.mp3"
+            },
+            {
+                title: "hwahwhahwa",
+                content: "meow meow meow meow meow meow meow meow ",
+                music: "Pink Matter.mp3"
+            },
+            {
+                title: "Unspoken Shit",
+                content: "I’m not the best with words, but being with you feels right. At some point, I realized I want to love you, look after you, and keep talking to you every single day. I want to cheer you up when you’re feeling down, stand by you when it feels like the world is against you, and be the person you can lean on whenever you feel like you have no one",
+                music: "Transform (feat. Charlotte Day Wilson).mp3"
+            },
+            {
+                title: "ahhhhhh",
+                content: "I like you",
+                music: "Clairo - Sofia.mp3"
+            }
+        ];
+
+        // Password page functionality
+        const passwordInput = document.getElementById('passwordInput');
+        const enterBtn = document.getElementById('enterBtn');
+        const errorMessage = document.getElementById('errorMessage');
+        const passwordPage = document.getElementById('passwordPage');
+        const envelopesPage = document.getElementById('envelopesPage');
+
+        function handlePasswordSubmit() {
+            const password = passwordInput.value.toLowerCase().trim();
+
+            if (password === PASSWORD) {
+                errorMessage.textContent = '';
+                transitionToEnvelopes();
+            } else {
+                // Array of different error messages
+                const errorMessages = [
+                    'nice try, but that\'s not the password 🐾',
+                    'stopid, think harder 💭',
+                    'engkkk , you\'ve got this! 💪'
+                ];
+                
+                // Pick a random error message
+                const randomError = errorMessages[Math.floor(Math.random() * errorMessages.length)];
+                errorMessage.textContent = randomError;
+                
+                errorMessage.classList.remove('opacity-0');
+                passwordInput.value = '';
+                passwordInput.focus();
+            }
+        }
+
+        enterBtn.addEventListener('click', handlePasswordSubmit);
+        passwordInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                handlePasswordSubmit();
+            }
+        });
+
+        function transitionToEnvelopes() {
+            passwordPage.style.opacity = '0';
+            passwordPage.style.pointerEvents = 'none';
+
+            setTimeout(() => {
+                passwordPage.style.display = 'none';
+                envelopesPage.classList.remove('hidden');
+                envelopesPage.classList.remove('page-enter');
+                createEnvelopes();
+                createFallingPetals();
+            }, 300);
+        }
+
+        // Create falling petals animation - LOOPING
+        function createFallingPetals() {
+            const container = document.getElementById('petalContainer');
+            const petalCount = 20;
+
+            for (let i = 0; i < petalCount; i++) {
+                const petal = document.createElement('div');
+                petal.className = 'petal falling';
+                
+                // Smaller size for rose image (50px)
+                const size = 50;
+                // Random starting position
+                const startX = Math.random() * window.innerWidth;
+                // Random delay
+                const delay = Math.random() * 5;
+                // Random duration between 8s and 15s
+                const duration = Math.random() * 7 + 8;
+
+                petal.style.left = startX + 'px';
+                petal.style.top = '-' + size + 'px';
+                petal.style.width = size + 'px';
+                petal.style.height = size + 'px';
+                petal.style.animationDelay = delay + 's';
+                petal.style.animationDuration = duration + 's';
+                petal.style.backgroundImage = 'url(rose.png)';
+                petal.style.backgroundSize = 'contain';
+                petal.style.backgroundRepeat = 'no-repeat';
+                petal.style.backgroundPosition = 'center';
+
+                container.appendChild(petal);
+            }
+        }
+
+        // Envelope functionality
+        function createEnvelopes() {
+            const container = document.getElementById('envelopesContainer');
+            const envelopeCount = Math.random() > 0.5 ? 5 : 6;
+            
+            // Calculate safe zone for envelope placement (responsive)
+            const minWidth = Math.min(100, window.innerWidth * 0.2);
+            const minHeight = Math.min(150, window.innerHeight * 0.2);
+
+            for (let i = 0; i < envelopeCount; i++) {
+                const envelope = document.createElement('div');
+                envelope.className = 'envelope absolute';
+
+                const randomX = Math.random() * (window.innerWidth - minWidth);
+                const randomY = Math.random() * (window.innerHeight - minHeight) + 80;
+                const duration = 4 + Math.random() * 2;
+                const delay = Math.random() * 2;
+                const letterIndex = i % letters.length;
+
+                envelope.style.left = randomX + 'px';
+                envelope.style.top = randomY + 'px';
+                envelope.style.setProperty('--duration', duration + 's');
+                envelope.style.animationDelay = delay + 's';
+                envelope.dataset.letterIndex = letterIndex;
+
+                // Envelope SVG with theme-aware colors
+                const envelopeFill = getComputedStyle(document.documentElement).getPropertyValue('--envelope-fill').trim();
+                const envelopeStroke = getComputedStyle(document.documentElement).getPropertyValue('--envelope-stroke').trim();
+
+                envelope.innerHTML = `
+                    <svg class="envelope-svg" width="100" height="75" viewBox="0 0 64 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="2" y="2" width="60" height="44" rx="2" fill="${envelopeFill}" stroke="${envelopeStroke}" stroke-width="2"/>
+                        <path d="M2 2 L32 26 L62 2" fill="none" stroke="${envelopeStroke}" stroke-width="2" stroke-linejoin="round"/>
+                        <path d="M2 2 L32 26 L62 2 L62 46 L2 46 Z" fill="none" stroke="${envelopeStroke}" stroke-width="2" stroke-linejoin="round"/>
+                    </svg>
+                `;
+
+                envelope.addEventListener('click', () => openLetter(letterIndex, envelope));
+                container.appendChild(envelope);
+            }
+        }
+
+        let currentOpenedEnvelope = null;
+
+        function openLetter(index, envelopeElement) {
+            const letter = letters[index];
+            document.getElementById('letterTitle').textContent = letter.title;
+            document.getElementById('letterContent').textContent = letter.content;
+            document.getElementById('letterAudio').src = letter.music;
+            updatePlayButtonIcon(true);
+            document.getElementById('letterModal').classList.remove('hidden');
+            currentOpenedEnvelope = envelopeElement;
+        }
+
+        // Play/Pause button functionality
+        const playButton = document.getElementById('playButton');
+        const letterAudio = document.getElementById('letterAudio');
+        let isPlaying = false;
+
+        function updatePlayButtonIcon(shouldBePaused) {
+            if (shouldBePaused) {
+                playButton.innerHTML = `
+                    <svg width="40" height="40" viewBox="0 0 32 32" fill="currentColor" style="color: var(--accent);">
+                        <polygon points="8,4 8,28 28,16" />
+                    </svg>
+                `;
+                isPlaying = false;
+            } else {
+                playButton.innerHTML = `
+                    <svg width="40" height="40" viewBox="0 0 32 32" fill="currentColor" style="color: var(--accent);">
+                        <rect x="6" y="4" width="4" height="24" />
+                        <rect x="22" y="4" width="4" height="24" />
+                    </svg>
+                `;
+                isPlaying = true;
+            }
+        }
+
+        playButton.addEventListener('click', () => {
+            if (!isPlaying) {
+                letterAudio.play();
+                updatePlayButtonIcon(false);
+            } else {
+                letterAudio.pause();
+                updatePlayButtonIcon(true);
+            }
+        });
+
+        letterAudio.addEventListener('ended', () => {
+            updatePlayButtonIcon(true);
+        });
+
+        document.getElementById('closeLetterBtn').addEventListener('click', () => {
+            letterAudio.pause();
+            letterAudio.currentTime = 0;
+            updatePlayButtonIcon(true);
+            document.getElementById('letterModal').classList.add('hidden');
+            if (currentOpenedEnvelope) {
+                currentOpenedEnvelope.classList.remove('opened');
+                currentOpenedEnvelope.style.opacity = '1';
+                currentOpenedEnvelope = null;
+            }
+        });
+
+        document.getElementById('letterModal').addEventListener('click', (e) => {
+            if (e.target.id === 'letterModal') {
+                letterAudio.pause();
+                letterAudio.currentTime = 0;
+                updatePlayButtonIcon(true);
+                document.getElementById('letterModal').classList.add('hidden');
+                if (currentOpenedEnvelope) {
+                    currentOpenedEnvelope.classList.remove('opened');
+                    currentOpenedEnvelope.style.opacity = '1';
+                    currentOpenedEnvelope = null;
+                }
+            }
+        });
+
+        // Back button
+        document.getElementById('backBtn').addEventListener('click', () => {
+            location.reload();
+        });
+
+        // Focus password input on load
+        passwordInput.focus();
+
+        // Handle window resize for responsive layout
+        window.addEventListener('resize', () => {
+            // Envelopes will reflow naturally with relative positioning
+        });
+    </script>
+</body>
+
+</html>
